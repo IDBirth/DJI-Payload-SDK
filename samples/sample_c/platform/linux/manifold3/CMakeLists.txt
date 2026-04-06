@@ -1,11 +1,38 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.10)
+
+if (CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$")
+    set(MANIFOLD3_C_COMPILER_CANDIDATES gcc)
+    set(MANIFOLD3_CXX_COMPILER_CANDIDATES g++)
+else ()
+    set(MANIFOLD3_C_COMPILER_CANDIDATES aarch64-linux-gnu-gcc)
+    set(MANIFOLD3_CXX_COMPILER_CANDIDATES aarch64-linux-gnu-g++)
+endif ()
+
+if (NOT DEFINED CMAKE_C_COMPILER)
+    find_program(MANIFOLD3_C_COMPILER NAMES ${MANIFOLD3_C_COMPILER_CANDIDATES})
+    if (NOT MANIFOLD3_C_COMPILER)
+        message(FATAL_ERROR
+                "Missing a Linux AArch64 C compiler. "
+                "Set CMAKE_C_COMPILER or CC to a valid toolchain, or build on a Linux AArch64 host such as Manifold 3.")
+    endif ()
+    set(CMAKE_C_COMPILER "${MANIFOLD3_C_COMPILER}" CACHE FILEPATH "C compiler" FORCE)
+endif ()
+
+if (NOT DEFINED CMAKE_CXX_COMPILER)
+    find_program(MANIFOLD3_CXX_COMPILER NAMES ${MANIFOLD3_CXX_COMPILER_CANDIDATES})
+    if (NOT MANIFOLD3_CXX_COMPILER)
+        message(FATAL_ERROR
+                "Missing a Linux AArch64 C++ compiler. "
+                "Set CMAKE_CXX_COMPILER or CXX to a valid toolchain, or build on a Linux AArch64 host such as Manifold 3.")
+    endif ()
+    set(CMAKE_CXX_COMPILER "${MANIFOLD3_CXX_COMPILER}" CACHE FILEPATH "C++ compiler" FORCE)
+endif ()
+
 project(dji_sdk_demo_on_manifold3 C)
 
 set(CMAKE_C_FLAGS "-pthread -std=gnu99")
 set(CMAKE_CXX_FLAGS "-std=c++11 -pthread")
 set(CMAKE_EXE_LINKER_FLAGS "-pthread")
-set(CMAKE_C_COMPILER "aarch64-linux-gnu-gcc")
-set(CMAKE_CXX_COMPILER "aarch64-linux-gnu-g++")
 add_definitions(-D_GNU_SOURCE)
 
 if (NOT USE_SYSTEM_ARCH)
@@ -61,10 +88,26 @@ set(SCRIPT_FILE ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../tools/build_dpk/build
 # set psdk_libput dpk path
 set(OUTPUT_PACKAGE ${CMAKE_BINARY_DIR}/dpk)
 
+find_program(DPKG_EXECUTABLE NAMES dpkg)
+if (DPKG_EXECUTABLE)
+    set(BUILD_DPK_PACKAGE_DEFAULT ON)
+else ()
+    set(BUILD_DPK_PACKAGE_DEFAULT OFF)
+endif ()
+option(BUILD_DPK_PACKAGE "Generate a .dpk package after building" ${BUILD_DPK_PACKAGE_DEFAULT})
+
 # generate .dpk app package
-add_custom_command(TARGET ${PROJECT_NAME}
-    POST_BUILD # generate .dpk package after make
-    COMMAND bash ${SCRIPT_FILE} -i ${JSON_FILE} -o ${OUTPUT_PACKAGE}
-    DEPENDS ${JSON_FILE}
-    COMMENT "Running build_dpk.sh, generating .dpk app package from app.json file"
-)
+if (BUILD_DPK_PACKAGE)
+    if (NOT DPKG_EXECUTABLE)
+        message(FATAL_ERROR "BUILD_DPK_PACKAGE is ON, but 'dpkg' was not found in PATH.")
+    endif ()
+
+    add_custom_command(TARGET ${PROJECT_NAME}
+        POST_BUILD # generate .dpk package after make
+        COMMAND bash ${SCRIPT_FILE} -i ${JSON_FILE} -o ${OUTPUT_PACKAGE}
+        DEPENDS ${JSON_FILE}
+        COMMENT "Running build_dpk.sh, generating .dpk app package from app.json file"
+    )
+else ()
+    message(STATUS "Skipping .dpk package generation because 'dpkg' was not found. Set BUILD_DPK_PACKAGE=ON after installing it.")
+endif ()

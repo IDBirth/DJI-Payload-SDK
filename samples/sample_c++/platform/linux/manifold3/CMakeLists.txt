@@ -1,11 +1,38 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.10)
+
+if (CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$")
+    set(MANIFOLD3_C_COMPILER_CANDIDATES gcc)
+    set(MANIFOLD3_CXX_COMPILER_CANDIDATES g++)
+else ()
+    set(MANIFOLD3_C_COMPILER_CANDIDATES aarch64-linux-gnu-gcc)
+    set(MANIFOLD3_CXX_COMPILER_CANDIDATES aarch64-linux-gnu-g++)
+endif ()
+
+if (NOT DEFINED CMAKE_C_COMPILER)
+    find_program(MANIFOLD3_C_COMPILER NAMES ${MANIFOLD3_C_COMPILER_CANDIDATES})
+    if (NOT MANIFOLD3_C_COMPILER)
+        message(FATAL_ERROR
+                "Missing a Linux AArch64 C compiler. "
+                "Set CMAKE_C_COMPILER or CC to a valid toolchain, or build on a Linux AArch64 host such as Manifold 3.")
+    endif ()
+    set(CMAKE_C_COMPILER "${MANIFOLD3_C_COMPILER}" CACHE FILEPATH "C compiler" FORCE)
+endif ()
+
+if (NOT DEFINED CMAKE_CXX_COMPILER)
+    find_program(MANIFOLD3_CXX_COMPILER NAMES ${MANIFOLD3_CXX_COMPILER_CANDIDATES})
+    if (NOT MANIFOLD3_CXX_COMPILER)
+        message(FATAL_ERROR
+                "Missing a Linux AArch64 C++ compiler. "
+                "Set CMAKE_CXX_COMPILER or CXX to a valid toolchain, or build on a Linux AArch64 host such as Manifold 3.")
+    endif ()
+    set(CMAKE_CXX_COMPILER "${MANIFOLD3_CXX_COMPILER}" CACHE FILEPATH "C++ compiler" FORCE)
+endif ()
+
 project(dji_sdk_demo_on_manifold3_cxx CXX)
 
 set(CMAKE_C_FLAGS "-pthread -std=gnu99")
 set(CMAKE_CXX_FLAGS "-std=c++11 -pthread")
 set(CMAKE_EXE_LINKER_FLAGS "-pthread")
-set(CMAKE_C_COMPILER "aarch64-linux-gnu-gcc")
-set(CMAKE_CXX_COMPILER "aarch64-linux-gnu-g++")
 add_definitions(-D_GNU_SOURCE)
 
 if (BUILD_TEST_CASES_ON MATCHES TRUE)

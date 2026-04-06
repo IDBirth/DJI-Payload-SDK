@@ -35,11 +35,11 @@ extern "C" {
 /* Exported constants --------------------------------------------------------*/
 // ATTENTION: User must goto https://developer.dji.com/user/apps/#all to create your own dji sdk application, get dji sdk application
 // information then fill in the application information here.
-#define USER_APP_NAME               "your_app_name"
-#define USER_APP_ID                 "your_app_id"
-#define USER_APP_KEY                "your_app_key"
-#define USER_APP_LICENSE            "your_app_license"
-#define USER_DEVELOPER_ACCOUNT      "your_developer_account"
+#define USER_APP_NAME               "AMDetector"
+#define USER_APP_ID                 "182009"
+#define USER_APP_KEY                "5531ec4ef1b0060e7a421690bd8b1df"
+#define USER_APP_LICENSE            "WGZLMIMSQMiSLleQeYKJA5Jjq98Oo+bWrfQ+gWTlP+t5frs0/lBbldfWQPufJ1d26vMdM3oIDpPMhZy5dgi7Dg=="
+#define USER_DEVELOPER_ACCOUNT      "cs@amt.tv"
 #define USER_BAUD_RATE              "460800"
 
 /* Exported types ------------------------------------------------------------*/
