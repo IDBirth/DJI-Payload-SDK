@@ -28,7 +28,7 @@ if (NOT DEFINED CMAKE_CXX_COMPILER)
     set(CMAKE_CXX_COMPILER "${MANIFOLD3_CXX_COMPILER}" CACHE FILEPATH "C++ compiler" FORCE)
 endif ()
 
-project(dji_sdk_demo_on_manifold3_cxx CXX)
+project(dji_sdk_demo_on_manifold3_cxx C CXX)
 
 set(CMAKE_C_FLAGS "-pthread -std=gnu99")
 set(CMAKE_CXX_FLAGS "-std=c++11 -pthread")
@@ -58,9 +58,6 @@ file(GLOB_RECURSE MODULE_SAMPLE_SRC
         ../../../module_sample/widget_manager/*.c*
         ../../../module_sample/positioning/*.c*
         ../../../../sample_c/module_sample/*.c
-        ../../../../sample_c/positioning/*.c
-        ../../../../sample_c/module_sample/widget_interaction_test/*.c
-        ../../../../sample_c/module_sample/liveview/*.c
         )
 file(GLOB_RECURSE MODULE_COMMON_SRC ../common/*.c*)
 file(GLOB_RECURSE MODULE_HAL_SRC hal/*.c*)
@@ -93,8 +90,14 @@ if (BUILD_CROSS_COMPILE MATCHES TRUE)
         message(STATUS " - Includes: ${OpenCV_INCLUDE_DIRS}")
         message(STATUS " - Libraries: ${OpenCV_LIBRARIES}")
         add_definitions(-DOPEN_CV_INSTALLED)
+        find_package(PkgConfig REQUIRED)
+        pkg_check_modules(GTK2 REQUIRED gtk+-2.0)
+        get_filename_component(OPENCV_LIBRARY_DIR "${OpenCV_DIR}/../.." ABSOLUTE)
+        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -L${OPENCV_LIBRARY_DIR} -L/usr/lib/aarch64-linux-gnu -L/lib/aarch64-linux-gnu")
         target_include_directories(${PROJECT_NAME} PRIVATE ${OpenCV_INCLUDE_DIRS})
+        target_include_directories(${PROJECT_NAME} PRIVATE ${GTK2_INCLUDE_DIRS})
         target_link_libraries(${PROJECT_NAME} ${OpenCV_LIBS})
+        target_link_libraries(${PROJECT_NAME} ${GTK2_LIBRARIES})
     else ()
         message(STATUS "Did not find OpenCV in the system, image data is inside RecvContainer as raw data")
     endif ()
